@@ -41,25 +41,33 @@
     el.innerText = msg;
   }
 
-  async function sendToSheet(qrText) {
-    const booth = document.getElementById("booth").value || "";
-    const payload = {
-      qr: qrText,
-      booth,
-      device: navigator.userAgent
-    };
+async function sendToSheet(qrText) {
+  const booth = document.getElementById("booth").value || "";
 
-    try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify(payload)
-      });
-      if (res.ok) setStatus("✅ Saved to Google Sheet", "ok");
-      else setStatus("❌ Failed to save (network/permission)", "err");
-    } catch (e) {
-      setStatus("❌ Network error. Check internet.", "err");
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        qr: qrText,
+        booth,
+        device: navigator.userAgent
+      })
+    });
+
+    const text = await res.text();
+
+    if (text === "OK") {
+      setStatus("✅ Saved (New Visitor)", "ok");
+    } else if (text === "DUPLICATE") {
+      setStatus("⚠️ Already scanned", "err");
+    } else {
+      setStatus("❌ Invalid QR", "err");
     }
+  } catch (e) {
+    setStatus("❌ Network error", "err");
   }
+}
+
 
   function onScanSuccess(decodedText) {
     // prevent duplicate rapid scans
@@ -82,3 +90,4 @@
 </script>
 </body>
 </html>
+
